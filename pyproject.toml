@@ -1,0 +1,52 @@
+[project]
+name = "archhealth"
+version = "0.1.0"
+description = "Architecture health metrics (dependency cycles, coupling, ownership) for a set of source repositories"
+readme = "README.md"
+authors = [{ name = "Jon Tirsen" }]
+requires-python = ">=3.13"
+dependencies = [
+    "duckdb>=2.0.1",
+    "numpy>=2.5.5",
+    "pyarrow>=26.0.1",
+    "scipy>=1.18.1",
+    "tree-sitter>=0.26.1",
+    "tree-sitter-java>=0.23.5",
+    "tree-sitter-kotlin>=1.1.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.10.3,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[project.scripts]
+archhealth = "archhealth.cli:main"
+
+[project.entry-points."archhealth.extractors"]
+jvm = "archhealth.extractors.source"
+build = "archhealth.extractors.build"
+git = "archhealth.extractors.githistory"
+
+[project.entry-points."archhealth.resolvers"]
+jvm = "archhealth.extractors.jvm_resolver"
+proto = "archhealth.extractors.proto_resolver"
+maven = "archhealth.extractors.maven_resolver"
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-local-folder = ["conftest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

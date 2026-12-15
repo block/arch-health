@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>archhealth explorer</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #fbfbfa; --panel: #ffffff; --ink: #191919; --muted: #666666; --line: #e4e4e7; --grid: #ececef;
+    --link: #2563eb; --series-1: #257de0; --hover: #f4f4f5; --selected: #e8f0fc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #121212; --panel: #191919; --ink: #efefef; --muted: #9c9c9c; --line: #2e2e32; --grid: #26262a;
+      --link: #6ea8ff; --series-1: #338ced; --hover: #222226; --selected: #1d2a3d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); display: grid; grid-template-columns: 320px 1fr; height: 100vh; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); padding: 12px; overflow: auto; }
+  main { overflow: auto; padding: 16px 24px 48px; }
+  h1 { font-size: 15px; margin: 0 0 4px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 24px 0 8px; font-weight: 600; }
+  h3 { font-size: 12px; margin: 16px 0 6px; color: var(--muted); font-weight: 600; }
+  a { color: var(--link); cursor: pointer; text-decoration: none; }
+  .muted { color: var(--muted); }
+  input[type=text] { width: 100%; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; font: inherit; background: var(--panel); color: var(--ink); }
+  #results { list-style: none; padding: 0; margin: 4px 0 8px; }
+  #results li { padding: 2px 0; word-break: break-all; }
+  .tree { list-style: none; padding-left: 14px; margin: 0; }
+  #tree > .tree { padding-left: 0; }
+  .tree-row { display: flex; gap: 4px; align-items: baseline; padding: 1px 4px; border-radius: 4px; cursor: pointer; white-space: nowrap; }
+  .tree-row:hover { background: var(--hover); }
+  .tree-row.selected { background: var(--selected); }
+  .toggle { width: 12px; flex: none; color: var(--muted); }
+  .tree-row .name { overflow: hidden; text-overflow: ellipsis; }
+  .tree-row .size { margin-left: auto; padding-left: 8px; color: var(--muted); font-size: 11px; }
+  #crumbs { color: var(--muted); }
+  #title { font-size: 20px; margin: 4px 0 2px; overflow-wrap: anywhere; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .chart { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px 6px; position: relative; }
+  .chart .label { font-weight: 600; }
+  .chart .badge { font-weight: 400; font-size: 10px; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 0 5px; white-space: nowrap; }
+  .view-controls { margin: 10px 0 4px; color: var(--muted); }
+  .view-controls select, .view-controls input { font: inherit; }
+  .chart .value { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .chart .help { color: var(--muted); font-size: 11px; min-height: 2.8em; }
+  .chart svg { display: block; width: 100%; height: auto; aspect-ratio: 260 / 96; overflow: visible; }
+  .chart .axis { fill: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+  .chart .gridline { stroke: var(--grid); stroke-width: 1; }
+  .chart .line { fill: none; stroke: var(--series-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .marker { fill: var(--series-1); stroke: var(--panel); stroke-width: 2; }
+  .chart .crosshair { stroke: var(--muted); stroke-width: 1; }
+  .tooltip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.12); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  table { border-collapse: collapse; width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  th, td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; cursor: pointer; user-select: none; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--hover); }
+</style>
+</head>
+<body>
+<aside>
+  <h1>archhealth explorer</h1>
+  <div class="muted" id="meta"></div>
+  <div><a href="index.html">Tree</a> · <a href="graph.html">Graph view</a></div>
+  <h2>Search</h2>
+  <input type="text" id="search" placeholder="node id or name">
+  <ul id="results"></ul>
+  <h2>Source tree</h2>
+  <div id="tree"></div>
+</aside>
+<main>
+  <div id="crumbs"></div>
+  <div id="title"></div>
+  <div id="subtitle" class="muted"></div>
+  <div id="body"></div>
+</main>
+<script src="explorer.js"></script>
+</body>
+</html>

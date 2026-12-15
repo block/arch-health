@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>archhealth</title>
+<style>
+  :root { --bg: #fbfbfa; --panel: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --line: #e4e4e7; --accent: #e5484d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); display: grid; grid-template-columns: 260px 1fr 360px; height: 100vh; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); padding: 12px; overflow: auto; }
+  aside.right { border-right: 0; border-left: 1px solid var(--line); }
+  h1 { font-size: 15px; margin: 0 0 4px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 16px 0 6px; }
+  label { display: block; margin: 6px 0; }
+  select, input[type=text], input[type=number] { width: 100%; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; font: inherit; }
+  button { font: inherit; padding: 3px 8px; border: 1px solid var(--line); background: #f4f4f5; border-radius: 4px; cursor: pointer; }
+  #graph { position: relative; }
+  #status { position: absolute; left: 12px; bottom: 10px; color: var(--muted); background: rgba(255,255,255,.85); padding: 2px 6px; border-radius: 4px; }
+  #crumbs { position: absolute; left: 12px; top: 10px; background: rgba(255,255,255,.9); padding: 4px 8px; border-radius: 4px; border: 1px solid var(--line); z-index: 2; }
+  #crumbs a { color: #2563eb; cursor: pointer; }
+  .legend span { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .muted { color: var(--muted); }
+  ul { padding-left: 16px; margin: 4px 0; }
+  li { margin: 2px 0; word-break: break-all; }
+  a.node { color: #2563eb; cursor: pointer; }
+  .finding { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; margin: 6px 0; cursor: pointer; }
+  .finding:hover { background: #fafafa; }
+  .badge { display: inline-block; padding: 0 5px; border-radius: 8px; background: #fde2e2; color: #b42318; font-size: 11px; }
+  code { font: 11px ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>archhealth</h1>
+  <div class="muted" id="meta"></div>
+  <div><a href="index.html" style="color:#2563eb">Tree</a> · <a href="explorer.html" style="color:#2563eb">Data explorer: metrics over time</a></div>
+  <h2>View</h2>
+  <label>Level
+    <select id="level">
+      <option value="repo">repo</option>
+      <option value="service" selected>service</option>
+      <option value="module">module</option>
+      <option value="package">package</option>
+      <option value="file">file</option>
+    </select>
+  </label>
+  <label>Edges
+    <select id="edges">
+      <option value="code" selected>code (imports, same-package uses)</option>
+      <option value="build">build (Gradle, Bazel)</option>
+      <option value="both">both</option>
+    </select>
+  </label>
+  <label>Colour by
+    <select id="colour">
+      <option value="repo" selected>repo</option>
+      <option value="service">service</option>
+      <option value="cycle">cycle membership</option>
+    </select>
+  </label>
+  <label>Minimum edge weight <input type="number" id="minWeight" value="1" min="1"></label>
+  <label><input type="checkbox" id="tests"> include test files</label>
+  <label><input type="checkbox" id="cyclesOnly"> only nodes in cycles</label>
+  <label><input type="checkbox" id="crossOnly"> highlight cross-repo edges</label>
+  <button id="layoutToggle">Pause layout</button>
+  <h2>Search</h2>
+  <input type="text" id="search" placeholder="node id or name">
+  <ul id="results"></ul>
+  <h2>Legend</h2>
+  <div class="legend">
+    <div id="repo-legend"></div>
+    <div><span style="background:#e5484d"></span>in a cycle (cycle colouring)</div>
+    <div><span style="background:#f59e0b"></span>cross-repo edge</div>
+    <div><span style="background:#a855f7"></span>build edge</div>
+    <div class="muted">Grey nodes are outside the current scope. Double-click a node to drill in.</div>
+  </div>
+</aside>
+<main id="graph"><div id="crumbs"></div><div id="status"></div></main>
+<aside class="right">
+  <div id="detail"><h2>Findings</h2><div id="findings" class="muted">Loading…</div></div>
+</aside>
+<script src="app.js"></script>
+</body>
+</html>

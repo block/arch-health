@@ -192,8 +192,22 @@ function drill(id, kind) {
 }
 
 function renderCrumbs() {
-  const parts = [`<a data-depth="0">all</a>`].concat(state.scope.map((s, i) => `<a data-depth="${i + 1}">${s.label}</a>`));
-  $("crumbs").innerHTML = parts.join(" › ") + ` <span class="muted">· ${$("level").value}s</span>`;
+  const crumbs = $("crumbs");
+  crumbs.replaceChildren();
+  const all = document.createElement("a");
+  all.dataset.depth = "0";
+  all.textContent = "all";
+  crumbs.append(all);
+  state.scope.forEach((s, i) => {
+    const link = document.createElement("a");
+    link.dataset.depth = String(i + 1);
+    link.textContent = s.label;
+    crumbs.append(" › ", link);
+  });
+  const level = document.createElement("span");
+  level.className = "muted";
+  level.textContent = `· ${$("level").value}s`;
+  crumbs.append(" ", level);
   $("crumbs").querySelectorAll("a").forEach((el) => el.addEventListener("click", () => {
     const depth = Number(el.dataset.depth);
     const target = state.scope[depth - 1];
